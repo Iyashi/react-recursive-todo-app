@@ -1,52 +1,17 @@
-# Welcome to React Router!
+# Recursive TODO App
 
-A modern, production-ready template for building full-stack React applications using React Router.
+This is my attempt on a recursive TODO app using React with Typescript.
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
-
-## Features
-
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
+Since it was written in roughly 3 hours, it's very lacking. Another reason for why this code base is lacking is that it has been a few years since I touched a react project.
 
 ## Getting Started
 
-### Installation
-
-Install the dependencies:
-
 ```bash
 npm install
-```
-
-### Development
-
-Start the development server with HMR:
-
-```bash
 npm run dev
 ```
 
-Your application will be available at `http://localhost:5173`.
-
-## Building for Production
-
-Create a production build:
-
-```bash
-npm run build
-```
-
-## Deployment
-
-### Docker Deployment
-
-To build and run using Docker:
+Or using Docker:
 
 ```bash
 docker build -t my-app .
@@ -55,33 +20,22 @@ docker build -t my-app .
 docker run -p 3000:3000 my-app
 ```
 
-The containerized application can be deployed to any platform that supports Docker, including:
+## Thoughts on DevOps
 
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
+I would use Github Actions for obvious and simple reasons. First, this project's source code is hosted on Github. Second, I'm most familiar with Github Actions (followed by Gitlab CI/CD).
 
-### DIY Deployment
+My attempt would be to setup a multi-stage CI/CD pipeline with the following stages:
 
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
+1. Install dependencies. Possibly cache dependencies (e.g. node_modules) for less runtime/costs.
+1. Linting
+1. Unit tests
+1. (Optional) integration tests ensuring integrations with other services like APIs (Appwrite) works as intended.
+1. (Optional) end-to-end tests to test real world application. (Most "expensive" tests)
+1. Build and push the image to a registry (e.g. Docker Hub or GHCR)
+1. Deploy the image to a production environment (e.g. cloud). (Only for master/main branch!)
 
-Make sure to deploy the output of `npm run build`
+It is possible to run some of the steps in parallel which would reduce ci/cd time significantly.
 
-```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
-```
+Since this projects scale is small, I would probably leave out integration and end-to-end tests completely. While I certainly agree that these tests are also important, development time is as well. I would prefer to focus on writing clean code which is fully unit tested and to make sure that the project works as expected before investing time in these tests.
 
-## Styling
-
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
-
----
-
-Built with ❤️ using React Router.
+Depending on the projects scale, it may make sense to run some expensive tests (integration tests and/or end-to-end tests) in a separate, optional stage which is only triggered for specific branches or pull requests. For exmaple, before merging into master/main.
