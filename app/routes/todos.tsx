@@ -1,8 +1,9 @@
 import type { Route } from "./+types/todos";
 import { useActionState, useState } from "react";
-import { redirect, useNavigate } from "react-router";
+import { redirect } from "react-router";
 import { fetchUser, type UserModel } from "~/actions/auth";
 import { createTodo, listTodos, type TodoModel } from "~/actions/todos";
+import { TodoList } from '~/components/todo';
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -45,23 +46,24 @@ export default function TodosView({
     }
   }, null);
 
+  // TODO: There is probably a better way to handle removing a child from the parent component. Maybe using two-way binding or an event system the parent can read from?
+  function removeTodo(todo: TodoModel) {
+    setTodos(todos.filter(o => o.id !== todo.id));
+  }
+
   return (
     <main>
       <header>
         <h2>Your TODOs</h2>
       </header>
 
-      <ul>
-        {todos?.map(todo => (
-          <li key={todo.id}>
-            {/* <Todo todo={todo} /> */}
-          </li>
-        ))}
-      </ul>
+      <TodoList todos={todos} onDelete={removeTodo} />
 
       {error && <div className="error p-5"><strong>Error:</strong> {error}</div>}
 
-      <button onClick={create} disabled={createIsPending}>Add</button>
+      <form action={create}>
+        <button type="submit" disabled={createIsPending}>Add</button>
+      </form>
 
       <details>
         <summary>Data</summary>
