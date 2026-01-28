@@ -1,12 +1,13 @@
 import { Link, useNavigate } from 'react-router';
+import { logout } from '~/actions/auth';
 
 export default function Navigation() {
   const navigate = useNavigate();
 
   async function signOut() {
-    // TODO: signout with appwrite
-    console.log('signout');
-    navigate("/signup");
+    if (await logout()) {
+      await navigate('/signup');
+    }
   }
 
   return (

@@ -1,6 +1,7 @@
 import type { Route } from "./+types/sign-up";
 import { useActionState, useState } from "react";
 import { useNavigate } from "react-router";
+import { register, login, logout } from "~/actions/auth";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -10,17 +11,17 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function SignUpView() {
+  const navigate = useNavigate();
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  const navigate = useNavigate();
   const [, action, isPending] = useActionState(async () => {
     try {
-      // TODO: await register(email, password);
-      console.log('register', email, password);
-      // TODO: await login(email, password);
-      console.log('login', email, password);
+      await register(email, password);
+      await logout(); // ensure user is logged out before attempting to sign in
+      await login(email, password);
       await navigate('/todos');
     } catch (e: any) {
       setError(e.message);
