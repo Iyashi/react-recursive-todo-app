@@ -9,6 +9,9 @@ html,
 body {
   @apply bg-white dark:bg-gray-950;
 
+  max-width: 700px;
+  margin: 0 auto;
+
   @media (prefers-color-scheme: dark) {
     color-scheme: dark;
   }
